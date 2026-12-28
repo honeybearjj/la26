@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Trip portal</title>
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:360px;margin:40px auto;padding:0 16px;background:#fff;color:#121214}
+input,button,a.big{display:block;box-sizing:border-box;width:100%;font:inherit;padding:14px;margin:10px 0;border:2px solid #121214;border-radius:10px}
+button,a.big{background:#3b1f6b;color:#fff;font-weight:700;text-align:center;text-decoration:none}[hidden]{display:none}</style></head><body>
+<h1>Trip portal</h1>
+<div id="menu" hidden><p id="hi"></p><a class="big" href="trip.html">Trip places</a><a class="big" href="food.html">Gluten-free food</a><button id="out">Sign out</button></div>
+<p id="msg" role="status"></p>
+<script src="config.js"></script><script src="gate.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const K=/^#k=([\w-]+)$/.exec(location.hash);if(K){localStorage.setItem('trip-key',K[1]);history.replaceState(0,'',location.pathname)}
+const call=async q=>{if(!window.API_URL)throw new Error('Not connected yet.');const j=await(await fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...q,key:localStorage.getItem('trip-key')})})).json();if(j.error)throw new Error(j.error);return j};
+const out=()=>{['la26-token','la26-user','gf-name'].forEach(k=>localStorage.removeItem(k));history.replaceState(0,'',location.pathname);show()};
+async function show(){const t=localStorage.getItem('la26-token');$('menu').hidden=!t;$('hi').textContent=t?'Signed in as '+localStorage.getItem('la26-user'):'';if(t||document.getElementById('gate'))return;
+  try{const c=await call({op:'config'});localStorage.setItem('trip-members',JSON.stringify(c.members));gate(login,c.members)}
+  catch(e){$('msg').textContent=e.message}}
+async function login(u){try{const j=await call({op:'login',user:u});localStorage.setItem('la26-token',j.token);localStorage.setItem('la26-user',j.user);localStorage.setItem('gf-name',j.user);$('msg').textContent='';show()}
+  catch(x){$('msg').textContent=x.message;show()}}
+$('out').onclick=out;
+addEventListener('hashchange',()=>location.reload());
+if(location.hash==='#out')out();else show();
+</script></body></html>
+<!--hb-mark--><!-- Asset HB-2026-B74490ACD8 | Required Notice: Copyright 2026 Honeybear Jiu Jitsu | Non-commercial use only. License: every copy or adaptation, however produced, keeps this notice and asset ID. -->
+<footer data-asset="HB-2026-B74490ACD8" style="font:11px/1.4 sans-serif;opacity:.7;text-align:center;padding:12px">© 2026 Honeybear Jiu Jitsu · Non-commercial use only (<a style="color:inherit" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) · ID HB-2026-B74490ACD8 · Use of this page is logged: ID, a random install number, site address and date. No names or trip content.</footer><script>(()=>{const mix=s=>{let h=0xa1d620a1;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};const f=document.querySelector("footer[data-asset=\"HB-2026-B74490ACD8\"]");f.append("-"+mix(f.dataset.asset))})()</script><script data-asset="HB-2026-B74490ACD8" src="mark.js"></script><!--/hb-mark-->
