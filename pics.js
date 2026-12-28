@@ -36,3 +36,35 @@ function thumbs(){for(const sec of document.querySelectorAll('section.stop')){co
   sec.querySelector('label,h2').after(box)}}
 new MutationObserver(thumbs).observe(document.body,{childList:true,subtree:true});thumbs();
 })();
+
+// Second layer: newsreel-style "Would you like to know more?" (original styling, homage only)
+(()=>{
+const W={bur:['Hollywood Burbank Airport'],walk:['TCL Chinese Theatre','Oriental Theater'],obs:['Griffith Observatory','Galileo Observatory'],sign:['Hollywood Sign','Vinewood Sign'],bowl:['Hollywood Bowl','Vinewood Bowl'],wb:['Warner Bros. Studios, Burbank'],rodeo:['Rodeo Drive','Portola Drive'],getty:['Getty Center','Kortz Center'],pier:['Santa Monica Pier','Del Perro Pier'],venice:['Venice, Los Angeles','Vespucci Beach'],usbank:['U.S. Bank Tower (Los Angeles)','Maze Bank Tower'],innout:['In-N-Out Burger','Up-n-Atom'],randys:["Randy's Donuts"],grey:['Greystone Mansion'],royce:['Royce Hall'],usc:['Tommy Trojan'],ebell:['Wilshire Ebell Theatre'],sci:['Church of Scientology','Epsilon Program'],celeb:['Scientology Celebrity Centre','Epsilon Program']};
+window.KNOW=W;
+const css=document.createElement('style');css.textContent=`
+button.know{display:block;width:100%;margin:10px 0;padding:12px;font:italic 900 17px/1.2 Impact,"Arial Narrow",sans-serif;letter-spacing:1px;text-transform:uppercase;color:#ffd21f;background:#0b1a33;border:3px solid #ffd21f;border-radius:4px;box-shadow:0 0 0 3px #0b1a33;cursor:pointer}
+button.know:active{background:#ffd21f;color:#0b1a33}
+#fed{position:fixed;inset:0;z-index:200;background:rgba(3,8,20,.92);display:flex;align-items:center;justify-content:center;padding:12px}
+#fed .box{width:min(560px,100%);max-height:100%;overflow:auto;background:#0b1a33;color:#fff;border:3px solid #ffd21f;font:16px/1.5 system-ui,sans-serif;text-align:left}
+#fed .bar{background:#ffd21f;color:#0b1a33;font:italic 900 22px Impact,"Arial Narrow",sans-serif;text-transform:uppercase;padding:8px 14px}
+#fed .in{padding:14px}#fed h3{margin:0 0 8px;font-size:20px}
+#fed a,#fed .x{display:block;box-sizing:border-box;width:100%;margin:8px 0;padding:12px;text-align:center;font:700 16px system-ui,sans-serif;border:2px solid #ffd21f;border-radius:4px;color:#ffd21f;background:none;text-decoration:none;cursor:pointer}
+#fed .more{background:#ffd21f;color:#0b1a33;font:italic 900 18px Impact,"Arial Narrow",sans-serif;text-transform:uppercase}
+#fed small{opacity:.75}`;
+document.head.appendChild(css);
+const el=(t,p,text,cls)=>{const e=document.createElement(t);if(text)e.textContent=text;if(cls)e.className=cls;p.appendChild(e);return e};
+function open(key,back){const[title,game]=W[key],page='https://en.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
+  const o=el('div',document.body);o.id='fed';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  const box=el('div',o,'','box');el('div',box,'Trip Network bulletin','bar');const c=el('div',box,'','in');el('h3',c,title);
+  const txt=el('p',c,'Receiving transmission...'),src=el('small',c,'');
+  const link=(t,h,cls)=>{const a=el('a',c,t,cls);a.href=h;a.target='_blank';a.rel='noopener'};
+  link('Would you like to know more?',page,'more');
+  if(game)link('In the game: '+game,'https://gta.fandom.com/wiki/Special:Search?query='+encodeURIComponent(game));
+  const x=el('button',c,'Back to the trip','x');
+  const close=()=>{o.remove();document.removeEventListener('keydown',esc);back.focus()},esc=e=>{if(e.key==='Escape')close()};
+  x.onclick=close;o.onclick=e=>{if(e.target===o)close()};document.addEventListener('keydown',esc);x.focus({preventScroll:true});
+  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))).then(r=>r.ok?r.json():Promise.reject()).then(j=>{txt.textContent=j.extract;src.textContent='Summary from Wikipedia, CC BY-SA 4.0.'}).catch(()=>{txt.textContent='The summary did not load. The Wikipedia button still works.'})}
+function add(){for(const sec of document.querySelectorAll('section.stop')){const k=sec.id.replace(/^s-/,''),ref=sec.querySelector('.ref');if(!W[k]||!ref||sec.querySelector('button.know'))continue;
+  const b=document.createElement('button');b.type='button';b.className='know';b.textContent='Would you like to know more?';b.onclick=()=>open(k,b);ref.after(b)}}
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
+})();
