@@ -17,12 +17,17 @@ T.picker=(loc,db,members)=>{
   const lab=document.createElement('label');lab.textContent='Day ';const date=document.createElement('input');date.type='date';date.value=today();lab.appendChild(date);box.appendChild(lab);
   const row=document.createElement('div');row.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';box.appendChild(row);
   const note=document.createElement('p');note.style.cssText='margin:4px 0;font-size:14px';box.appendChild(note);
-  const btns=members().map(m=>{const b=document.createElement('button');b.type='button';b.textContent=m;row.appendChild(b);
+  let armed='',timer;
+  const btns=members().map(m=>{const b=document.createElement('button');b.type='button';b.textContent=m;b.dataset.m=m;row.appendChild(b);
     b.onclick=async()=>{if(!db())return;const ref=db().doc('visits/'+loc+'__'+m),has=T.rows.some(r=>r.loc===loc&&r.who===m);
-      try{if(has)await ref.delete();else await ref.set({loc,who:m,date:date.value||today(),t:Date.now()})}catch{note.textContent='Not saved. Check the connection and try again.'}};
+      if(has&&armed!==m){armed=m;clearTimeout(timer);timer=setTimeout(()=>{armed='';paint()},4000);paint();return}
+      armed='';try{if(has)await ref.delete();else await ref.set({loc,who:m,date:date.value||today(),t:Date.now()})}catch{note.textContent='Not saved. Check the connection and try again.'}};
     return b});
-  const paint=()=>{btns.forEach(b=>{const on=T.rows.some(r=>r.loc===loc&&r.who===b.textContent);b.setAttribute('aria-pressed',on);b.style.cssText='font:inherit;min-width:64px;padding:8px 12px;border-radius:20px;border:2px solid #121214;background:'+(on?'#121214;color:#fff':'#fff;color:#121214')});
-    note.textContent=T.label(loc,null)||'Tap the initials of everyone who went.'};
+  const paint=()=>{btns.forEach(b=>{const m=b.dataset.m,on=T.rows.some(r=>r.loc===loc&&r.who===m),del=on&&armed===m;b.setAttribute('aria-pressed',on);
+      b.textContent=del?'\u2715 REMOVE '+m+'?':on?'\u2713 '+m:m;
+      b.style.cssText='font:inherit;min-width:64px;padding:8px 12px;border-radius:20px;border:2px solid '+(del?'#b00020;background:#b00020;color:#fff;font-weight:700':'#121214;background:'+(on?'#121214;color:#fff':'#fff;color:#121214'))});
+    note.textContent=armed?'Tap the red button again to remove '+armed+'\u2019s visit.':(T.label(loc,null)||'Tap the initials of everyone who went.')+(T.rows.some(r=>r.loc===loc)?'  (Tap \u2713 initials twice to remove.)':'');
+    note.style.color=armed?'#b00020':''};
   T.pickers.push(paint);paint();return box;
 };
 // Initials under a circle on the map
