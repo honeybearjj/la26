@@ -75,30 +75,24 @@ function draw(c,done,hi,photo){
   const g=c.getContext('2d'),k=c.width/W;g.setTransform(1,0,0,1,0,0);g.drawImage(base,0,0,c.width,c.height);g.setTransform(k,0,0,k,0,0);
   g.lineCap=g.lineJoin='round';g.textAlign='center';g.textBaseline='middle';
   STOPS.forEach((s,i)=>{
-    const R=rng(1000+i*77),[x,y]=P(s),vis=done.has(s.id),col=vis?'#121214':s.blue?'#1946c8':'#d61820',r=s.r,j=()=>(R()-.5)*4;
-    const line=(pts,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();pts.forEach((p,n)=>g[n?'lineTo':'moveTo'](p[0]+j(),p[1]+j()));g.stroke()};
+    const R=rng(1000+i*77),[x,y]=P(s),vis=done.has(s.id),col=s.blue?'#1946c8':'#d61820',r=s.r,j=()=>(R()-.5)*4;
+    const line=(pts,w,ink)=>{g.strokeStyle=ink||col;g.lineWidth=w;g.beginPath();pts.forEach((p,n)=>g[n?'lineTo':'moveTo'](p[0]+j(),p[1]+j()));g.stroke()};
     const a0=R()*6,ph=R()*6,pts=[];
     for(let n=0;n<75;n++){const t=n/60*2*Math.PI,q=1+.06*Math.sin(2*t+ph)+.1*(n/75-.5);pts.push([x+r*1.15*q*Math.cos(t+a0),y+r*.92*q*Math.sin(t+a0)])}
     if(!vis)line(pts,hi===s.id?16:9);
-    if(vis)for(const sx of[1,-1]){const d=r*.85;line([...Array(11)].map((_,n)=>[x-sx*d+2*sx*d*n/10,y-d+2*d*n/10+Math.sin(n/10*Math.PI)*6]),10)}
+    if(vis)for(const sx of[1,-1]){const d=r*.85;line([...Array(11)].map((_,n)=>[x-sx*d+2*sx*d*n/10,y-d+2*d*n/10+Math.sin(n/10*Math.PI)*6]),10,'#121214')}
     const lx=x+s.dx,ly=y+s.dy,dist=Math.hypot(s.dx,s.dy),ux=s.dx/dist,uy=s.dy/dist,lines=s.label.split('\n');
     g.font='38px Marker,cursive';const tw=Math.max(...lines.map(t=>g.measureText(t).width))/2+12,th=lines.length*24+8;
     const gap=dist-Math.min(tw/Math.abs(ux||1e-6),th/Math.abs(uy||1e-6))-r-22;
-    if(gap>30){g.globalAlpha=vis?.25:1;const a=[x+ux*(r+14+gap),y+uy*(r+14+gap)],b=[x+ux*(r+14),y+uy*(r+14)];line([a,[(a[0]+b[0])/2+uy*gap*.12,(a[1]+b[1])/2-ux*gap*.12],b],8);
-      const an=Math.atan2(uy,ux);for(const o of[.5,-.5])line([[b[0]+28*Math.cos(an+o),b[1]+28*Math.sin(an+o)],b],8);g.globalAlpha=1}
+    if(gap>30){const a=[x+ux*(r+14+gap),y+uy*(r+14+gap)],b=[x+ux*(r+14),y+uy*(r+14)];line([a,[(a[0]+b[0])/2+uy*gap*.12,(a[1]+b[1])/2-ux*gap*.12],b],8);
+      const an=Math.atan2(uy,ux);for(const o of[.5,-.5])line([[b[0]+28*Math.cos(an+o),b[1]+28*Math.sin(an+o)],b],8)}
     g.strokeStyle='#fff';g.lineWidth=12;g.fillStyle=col;
     lines.forEach((t,n)=>{const yy=ly+(n-(lines.length-1)/2)*46;g.strokeText(t,lx,yy);g.fillText(t,lx,yy)});
   });
-  const R2=rng(4242),pen=p=>{g.save();g.globalAlpha=.3;g.strokeStyle='#121214';g.lineWidth=4;g.beginPath();p.forEach((q,n)=>g[n?'lineTo':'moveTo'](q[0]+(R2()-.5)*5,q[1]+(R2()-.5)*5));g.stroke();g.restore()};
-  const off=(a,b,lines,tx,ty)=>{pen([a,[(a[0]+b[0])/2+9,(a[1]+b[1])/2],b]);const an=Math.atan2(b[1]-a[1],b[0]-a[0]);for(const o of[.5,-.5])pen([[b[0]-40*Math.cos(an+o),b[1]-40*Math.sin(an+o)],b]);
+  const off=(a,b,lines,tx,ty)=>{
     g.font='38px Marker,cursive';g.strokeStyle='#fff';g.lineWidth=12;g.fillStyle='#121214';lines.forEach((t,n)=>{g.strokeText(t,tx,ty+n*46);g.fillText(t,tx,ty+n*46)})};
   off([1668,135],[1752,18],['Burbank-Glendale Airport (BUR)',''],1350,52);
   const box=(x,y,w,h)=>{g.fillStyle='#fff';g.strokeStyle='#5a5a5f';g.lineWidth=3;g.beginPath();g.rect(x,y,w,h);g.fill();g.stroke()};
-  {const seq=[...done].map(id=>({s:STOPS.find(q=>q.id===id),v:Trip.at(id)[0]})).filter(x=>x.s&&x.v).sort((a,b)=>a.v.date.localeCompare(b.v.date)||a.v.t-b.v.t).map(x=>x.s);
-    g.save();g.globalAlpha=.28;g.strokeStyle='#121214';g.lineWidth=4;
-    for(let n=Math.max(1,seq.length-1);n<seq.length;n++){const a=P(seq[n-1]),b=P(seq[n]),d=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/d,uy=(b[1]-a[1])/d,p=[a[0]+ux*(seq[n-1].r+8),a[1]+uy*(seq[n-1].r+8)],q=[b[0]-ux*(seq[n].r+8),b[1]-uy*(seq[n].r+8)];
-      if(d<seq[n-1].r+seq[n].r+40)continue;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);const an=Math.atan2(uy,ux);for(const o of[.45,-.45]){g.moveTo(q[0]-22*Math.cos(an+o),q[1]-22*Math.sin(an+o));g.lineTo(q[0],q[1])}g.stroke()}
-    g.restore()}
   STOPS.forEach(s=>{if(done.has(s.id)){const[x,y]=P(s);}});
   logo(g);
   for(let i=0;i<32;i++){g.fillStyle=0xa1d620a1>>>i&1?'#121214':'#fff';g.fillRect(900+i*47,H-30,47,14)}g.strokeStyle='#121214';g.lineWidth=2;g.strokeRect(900,H-30,1504,14);box(W-520,H-100,490,70);g.fillStyle='#121214';g.font='36px Marker,cursive';g.fillText(done.size+' of '+STOPS.length+' visited',W-275,H-64);
