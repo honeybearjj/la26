@@ -17,7 +17,7 @@ button,.btn{font:inherit;border:1.5px solid var(--ink);background:var(--card);co
 button:disabled{opacity:.45}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
 main button,main .btn,#show button{min-height:48px;box-sizing:border-box}main a.btn{display:inline-flex;align-items:center}
-.panel{scroll-margin-top:8px}.panel h2{font-size:20px;margin:16px 0 8px}#p-photos .row{display:grid;grid-template-columns:1fr;gap:12px}
+.panel{scroll-margin-top:8px}.fcard{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}.fq{display:flex;gap:6px;flex-direction:column;align-items:stretch!important;font-size:16px!important;font-weight:400!important;margin-top:6px}.fq input{font:inherit;min-height:48px;box-sizing:border-box;padding:8px 10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--card);color:var(--ink)}.panel h2{font-size:20px;margin:16px 0 8px}#p-photos .row{display:grid;grid-template-columns:1fr;gap:12px}
 body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;background:var(--card);border-top:2px solid var(--ink);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 #tabs>*{flex:1;max-width:140px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;border-radius:12px;background:none;box-shadow:none;padding:4px 0;color:var(--mut);font:600 12px/1.2 system-ui,sans-serif;text-decoration:none}
@@ -181,7 +181,6 @@ function tab(name){for(const x of document.querySelectorAll('.panel'))x.hidden=x
   for(const x of document.querySelectorAll('#list section'))x.classList.remove('open');
   $(name==='map'?'top':'p-'+name).scrollIntoView({behavior:'smooth'})}
 for(const b of document.querySelectorAll('#tabs [data-p]'))b.onclick=()=>tab(b.dataset.p);
-if(window.FOLLOW)$('thunt').textContent='Latest';
 addEventListener('hashchange',()=>{if(!location.hash.startsWith('#s-'))return;for(const x of document.querySelectorAll('.panel'))x.hidden=x.id!=='p-map';for(const b of document.querySelectorAll('#tabs [data-p]'))b.dataset.p==='map'?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
 (async()=>{if(window.FOLLOW||!window.tripPlan)return;let days;try{days=(await window.tripPlan()).plan}catch{return}if(!days)return;
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()),el=(t,p,x)=>{const n=document.createElement(t);if(x)n.textContent=x;p.appendChild(n);return n};
