@@ -46,6 +46,7 @@ const assets={upload:async blob=>{
   const b64=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(blob)});
   const{id}=await api({op:'upload',b64});urls[id]=URL.createObjectURL(blob);return{id};
 }};
+window.tripPlan=()=>api({op:'plan'});
 window.followLink=reset=>api({op:reset?'followreset':'followlink'});
 document.documentElement.classList.toggle('kid',user!=='END');
 window.claude={use:async n=>n==='db'?db:n==='assets'?assets:null};
