@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Trip portal</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;max-width:360px;margin:40px auto;padding:0 16px;background:#fff;color:#121214}
+<style>body{font:18px/1.5 system-ui,sans-serif;max-width:360px;margin:40px auto;padding:0 16px;background:#fbfaf6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M0 22H44M22 0V44' stroke='%23b9ad8f' stroke-width='1' opacity='.4'/%3E%3C/svg%3E");color:#121214}
 input,button,a.big{display:block;box-sizing:border-box;width:100%;font:inherit;padding:14px;margin:10px 0;border:2px solid #121214;border-radius:10px}
-button,a.big{background:#3b1f6b;color:#fff;font-weight:700;text-align:center;text-decoration:none}[hidden]{display:none}</style></head><body>
+button,a.big{box-shadow:3px 4px 0 #121214;background:radial-gradient(rgba(255,255,255,.28) 1px,transparent 1.3px) 0 0/7px 7px #3b1f6b;color:#fff;font-weight:700;text-align:center;text-decoration:none}[hidden]{display:none}</style></head><body>
 <h1>Trip portal</h1>
 <div id="menu" hidden><p id="hi"></p><a class="big" href="trip.html">Trip places</a><a class="big" href="food.html">Gluten-free food</a><button id="out">Sign out</button></div>
 <p id="msg" role="status"></p>
@@ -12,7 +12,7 @@ const $=i=>document.getElementById(i);
 const K=/^#k=([\w-]+)$/.exec(location.hash);if(K){localStorage.setItem('trip-key',K[1]);history.replaceState(0,'',location.pathname)}
 const call=async q=>{if(!window.API_URL)throw new Error('Not connected yet.');const j=await(await fetch(window.API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...q,key:localStorage.getItem('trip-key')})})).json();if(j.error)throw new Error(j.error);return j};
 const out=()=>{['la26-token','la26-user','gf-name'].forEach(k=>localStorage.removeItem(k));history.replaceState(0,'',location.pathname);show()};
-async function show(){const t=localStorage.getItem('la26-token');$('menu').hidden=!t;$('hi').textContent=t?'Signed in as '+localStorage.getItem('la26-user'):'';if(t||document.getElementById('gate'))return;
+async function show(){const t=localStorage.getItem('la26-token');if(t&&location.hash!=='#menu'){location.replace('trip.html');return}$('menu').hidden=!t;$('hi').textContent=t?'Signed in as '+localStorage.getItem('la26-user'):'';if(t||document.getElementById('gate'))return;
   try{const c=await call({op:'config'});localStorage.setItem('trip-members',JSON.stringify(c.members));gate(login,c.members)}
   catch(e){$('msg').textContent=e.message}}
 async function login(u){try{const j=await call({op:'login',user:u});localStorage.setItem('la26-token',j.token);localStorage.setItem('la26-user',j.user);localStorage.setItem('gf-name',j.user);$('msg').textContent='';show()}

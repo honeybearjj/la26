@@ -46,11 +46,13 @@ const assets={upload:async blob=>{
   const b64=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(blob)});
   const{id}=await api({op:'upload',b64});urls[id]=URL.createObjectURL(blob);return{id};
 }};
+window.followLink=reset=>api({op:reset?'followreset':'followlink'});
+document.documentElement.classList.toggle('kid',user!=='END');
 window.claude={use:async n=>n==='db'?db:n==='assets'?assets:null};
 setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
 document.addEventListener('DOMContentLoaded',()=>{
   const bar=document.createElement('p');bar.style.cssText='font:14px sans-serif;text-align:right;margin:8px';
-  bar.innerHTML='<a href="index.html">Menu</a> &middot; <span></span> &middot; <a href="index.html#out">Sign out</a>';
+  bar.innerHTML='<a href="index.html#menu">Menu</a> &middot; <span></span> &middot; <a href="index.html#out">Sign out</a>';
   bar.querySelector('span').textContent='Signed in: '+user;document.body.prepend(bar);
 });
 })();

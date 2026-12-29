@@ -19,10 +19,10 @@ function thumbs(){for(const sec of document.querySelectorAll('section.stop')){co
   const [path,file,by,lic]=x,url='https://thumb.wikimedia.org/wikipedia/commons/thumb/'+path,name=(sec.querySelector('label span,h2')||sec).textContent.slice(0,80);
   const box=document.createElement('div');box.className='ref';
   const fig=(el,cap)=>{const f=document.createElement('figure'),c=document.createElement('figcaption');c.textContent=cap;f.append(el,c);box.appendChild(f);return f};
-  const real=new Image();real.alt=name;real.loading='lazy';real.src=url;fig(real,'Real');
-  const gm=new Image();gm.alt=name+', game style';gm.src='g-'+sec.id.replace(/^s-/,'')+'.jpg';const gf=fig(gm,'Game style');gm.onerror=()=>gf.remove();
-  const cr=document.createElement('p'),a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+file;a.target='_blank';a.rel='noopener';a.textContent='Photo: '+by+', '+lic;
-  cr.append(a,document.createTextNode('. Game style: an AI restyle of this photo made in Canva, same license.'));box.appendChild(cr);
+  
+  const gm=new Image();gm.alt=name+', game style';gm.src='g-'+sec.id.replace(/^s-/,'')+'.jpg';const gf=fig(gm,'In the game');gm.onerror=()=>gf.remove();
+  const cr=document.createElement('p'),a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+file;a.target='_blank';a.rel='noopener';a.textContent='Game style art: AI restyle (Canva) of a photo by '+by+', '+lic;
+  cr.append(a);box.appendChild(cr);
   sec.querySelector('label,h2').after(box)}}
 new MutationObserver(thumbs).observe(document.body,{childList:true,subtree:true});thumbs();
 })();
@@ -46,14 +46,14 @@ const el=(t,p,text,cls)=>{const e=document.createElement(t);if(text)e.textConten
 function open(key,back){const[title,game]=W[key],page='https://en.wikipedia.org/wiki/'+encodeURIComponent(title.replace(/ /g,'_'));
   const o=el('div',document.body);o.id='fed';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
   const box=el('div',o,'','box');el('div',box,'Trip Network bulletin','bar');const c=el('div',box,'','in');el('h3',c,title);
-  const txt=el('p',c,'Receiving transmission...'),src=el('small',c,'');
+  const pic=el('div',c),txt=el('p',c,'Receiving transmission...'),src=el('small',c,'');
   const link=(t,h,cls)=>{const a=el('a',c,t,cls);a.href=h;a.target='_blank';a.rel='noopener'};
   link('Would you like to know more?',page,'more');
   if(game)link('In the game: '+game,'https://gta.fandom.com/wiki/Special:Search?query='+encodeURIComponent(game));
   const x=el('button',c,'Back to the trip','x');
   const close=()=>{o.remove();document.removeEventListener('keydown',esc);back.focus()},esc=e=>{if(e.key==='Escape')close()};
   x.onclick=close;o.onclick=e=>{if(e.target===o)close()};document.addEventListener('keydown',esc);x.focus({preventScroll:true});
-  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))).then(r=>r.ok?r.json():Promise.reject()).then(j=>{txt.textContent=j.extract;src.textContent='Summary from Wikipedia, CC BY-SA 4.0.'}).catch(()=>{txt.textContent='The summary did not load. The Wikipedia button still works.'})}
+  fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_'))).then(r=>r.ok?r.json():Promise.reject()).then(j=>{txt.textContent=j.extract;const im=j.thumbnail&&j.thumbnail.source;if(im){const i=el('img',pic);i.alt=title;i.src=im;i.style.cssText='width:100%;max-height:240px;object-fit:cover;border-radius:4px';i.onerror=()=>pic.textContent='';const file=((j.originalimage||j.thumbnail).source.split('/').pop()||'').replace(/^\d+px-/,'');const cl=el('a',el('small',pic),'Real photo from Wikipedia: see credit and license');cl.href='https://en.wikipedia.org/wiki/File:'+file;cl.target='_blank';cl.rel='noopener';cl.style.cssText='border:0;padding:4px;font-weight:400;font-size:13px'}src.textContent='Summary from Wikipedia, CC BY-SA 4.0.'}).catch(()=>{txt.textContent='The summary did not load. The Wikipedia button still works.'})}
 function add(){for(const sec of document.querySelectorAll('section.stop')){const k=sec.id.replace(/^s-/,''),ref=sec.querySelector('.ref');if(!W[k]||!ref||sec.querySelector('button.know'))continue;
   const b=document.createElement('button');b.type='button';b.className='know';b.textContent='Would you like to know more?';b.onclick=()=>open(k,b);ref.after(b)}}
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});add();
