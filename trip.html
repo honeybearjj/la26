@@ -11,7 +11,7 @@ h1{font:30px Marker,cursive;margin:4px 0}
 .mapwrap{position:relative;scroll-margin-top:8px}#mapbox{overscroll-behavior:contain}#mapbox.zoom{overflow:auto;-webkit-overflow-scrolling:touch}#mapbox.zoom canvas{max-width:none}
 .zc{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:8px;z-index:3}
 .zc button{width:44px;height:44px;min-height:44px;padding:0;font:700 24px/1 system-ui,sans-serif;background:var(--card);box-shadow:0 1px 4px #0006}
-#plan summary{display:none}#plan h3{margin:14px 0 4px}#plan ul{margin:0;padding-left:0;list-style:none}#plan li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #9995}#plan li b{flex:0 0 4.8em}
+#plan>summary{display:none}#plan pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;user-select:all}#plan details summary{min-height:48px;display:flex;align-items:center;cursor:pointer}.dtext{width:100%;min-height:48px;margin:10px 0 4px}#plan h3{margin:14px 0 4px}#plan ul{margin:0;padding-left:0;list-style:none}#plan li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #9995}#plan li b{flex:0 0 4.8em}
 canvas{width:100%;height:auto;display:block;border:2px solid var(--ink);border-radius:10px;touch-action:manipulation}
 button,.btn{font:inherit;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;text-decoration:none;display:inline-block;cursor:pointer}
 button:disabled{opacity:.45}
@@ -185,7 +185,10 @@ addEventListener('hashchange',()=>{if(!location.hash.startsWith('#s-'))return;fo
 (async()=>{if(window.FOLLOW||!window.tripPlan)return;let days;try{days=(await window.tripPlan()).plan}catch{return}if(!days)return;
   const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()),el=(t,p,x)=>{const n=document.createElement(t);if(x)n.textContent=x;p.appendChild(n);return n};
   for(const d of days){const sec=el('div',$('planbody'));el('h3',sec,d.title+(d.date===today?' (today)':''));const ul=el('ul',sec);if(d.date<today)ul.style.opacity=.5;
-    for(const[t,what,how]of d.items){const li=el('li',ul);el('b',li,t);li.append(' '+what+(how?' \u00b7 '+how:''))}}
+    for(const[t,what,how]of d.items){const li=el('li',ul);el('b',li,t);li.append(' '+what+(how?' \u00b7 '+how:''))}
+    if(d.text){const b=el('button',sec,'Copy '+d.title.split(',')[0]+' plan');b.type='button';b.className='dtext';
+      const x=el('details',sec);el('summary',x,'Show the text');el('pre',x,d.text);
+      b.onclick=async()=>{try{await navigator.clipboard.writeText(d.text);b.textContent='Copied'}catch{x.open=true;b.textContent='Press and hold the text to copy'}}}}
   $('plan').hidden=false;$('tplan').hidden=false})();
 $('map').onclick=e=>{
   if(!$('mapbox').classList.contains('zoom')){const r=$('map').getBoundingClientRect();zoom(true,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);return}
