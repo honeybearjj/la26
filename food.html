@@ -10,7 +10,7 @@ main{max-width:900px;margin:auto;padding:20px 16px 48px}h1{margin:0;font-size:30
 .m{color:var(--mut);font-size:14px}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <h1>GFAXXIV: Gluten Free Adventure '26</h1>
-<p>Pick your nearest Metro rail station; places sort from there. Hours cover Mon Dec 28 to Thu Dec 31, 2026; map picks also show Fri Jan 1 and Sat Jan 2. Call ahead on holidays.</p>
+<p>Pick your nearest Metro rail station; places sort from there. Open or closed goes by Los Angeles time, with hours checked Dec 28 for Mon Dec 28 to Sat Jan 2. "Check hours" means unconfirmed, including holiday hours not posted; the Open now filter hides those. Call ahead.</p>
 <p class="m">Distances are straight-line miles; driving or walking is longer. "Directions" starts from wherever you are.</p>
 <style>.pick{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.pick label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:700;flex:1 1 220px;min-width:0}
 .pick select,button.copy{font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}.pick select{padding:9px 10px;width:100%}
@@ -20,6 +20,7 @@ button.copy{font-size:14px;padding:4px 10px;cursor:pointer}a.go{display:inline-b
 .bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.bar>*{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);min-width:0}#q{flex:1 1 220px}</style>
 <div class="tip"><b>For celiac disease:</b> "Dedicated" comes from the business or a listing site, not from an inspection. Call ahead to confirm hours, that it is still open, and how they prevent cross-contact. In stores, read every label.</div>
 <div class="bar"><input id="q" type="search" placeholder="Search name, street, food" aria-label="Search">
+<select id="op" aria-label="Open now"><option value="">Open or closed</option><option value="1">Open now</option></select>
 <select id="r" aria-label="Area"><option value="">All areas</option></select>
 <select id="k" aria-label="Type"><option value="">All types</option></select>
 <select id="t" aria-label="Safety level"><option value="">All safety levels</option><option value="d">Dedicated gluten-free</option><option value="o">Gluten-free options</option><option value="c">Call first</option><option value="g">Grocery</option><option value="top">Map picks</option></select></div>
@@ -59,11 +60,11 @@ const dest=x=>x.n+", "+x.a,go={g:q=>"https://www.google.com/maps/dir/?api=1&dest
 const slug=n=>"p-"+n.replace(/[^A-Za-z0-9]+/g,"-");
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 for(const [id,key] of [["r","r"],["k","k"]])for(const v of new Set(R.map(x=>x[key])))$(id).add(new Option(v,v));
-function draw(){const q=$("q").value.toLowerCase(),f=R.filter(x=>(!$("r").value||x.r===$("r").value)&&(!$("k").value||x.k===$("k").value)&&(!$("t").value||($("t").value==="top"?x.top:x.t===$("t").value))&&(x.n+" "+x.a+" "+x.x+" "+x.k).toLowerCase().includes(q));
+function draw(){const q=$("q").value.toLowerCase(),f=R.filter(x=>(!$("r").value||x.r===$("r").value)&&(!$("k").value||x.k===$("k").value)&&(!$("t").value||($("t").value==="top"?x.top:x.t===$("t").value))&&(x.n+" "+x.a+" "+x.x+" "+x.k).toLowerCase().includes(q)&&(!window.openOk||openOk(x)));
 const s=S.find(v=>v[0]===$("st").value),o=[s[2],s[3]];f.forEach(x=>x.d=x.ll?+mi(o,x.ll).toFixed(1):null);f.sort((a,b)=>(a.d??1e9)-(b.d??1e9));
 $("n").textContent=f.length+" of "+R.length+" places";let h="";
 for(const x of f){
-h+=`<div class="card" id="${slug(x.n)}"><h3>${esc(x.n)}</h3><span class="b ${x.t}">${L[x.t]}</span><p>${esc(x.x)}</p>${x.h?`<p><b>This week:</b> ${esc(x.h)}<br><span class="m">${esc(x.g)}</span></p>`:""}<p class="m"><b>${x.d===null?"Distance unknown":x.d+" mi"}</b> · ${esc(x.a)}</p><p><a class="go" target="_blank" rel="noopener" href="${go[$("map").value](dest(x))}">Directions</a> <button type="button" class="copy" data-a="${esc(dest(x))}">Copy address</button></p><p class="m"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${E(dest(x))}">Place info</a> · Source: <a target="_blank" rel="noopener" href="${x.s}">${esc(x.sn)}</a></p></div>`}
+h+=`<div class="card" id="${slug(x.n)}"><h3>${esc(x.n)}</h3><span class="b ${x.t}">${L[x.t]}</span>${window.openBadge?openBadge(x):""}<p>${esc(x.x)}</p>${x.h?`<p><b>This week:</b> ${esc(x.h)}<br><span class="m">${esc(x.g)}</span></p>`:""}<p class="m"><b>${x.d===null?"Distance unknown":x.d+" mi"}</b> · ${esc(x.a)}</p><p><a class="go" target="_blank" rel="noopener" href="${go[$("map").value](dest(x))}">Directions</a> <button type="button" class="copy" data-a="${esc(dest(x))}">Copy address</button></p><p class="m"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${E(dest(x))}">Place info</a> · Source: <a target="_blank" rel="noopener" href="${x.s}">${esc(x.sn)}</a></p></div>`}
 $("list").innerHTML=h||"<p>No matches. Clear a filter.</p>";window.decorate&&decorate()}
 $("st").addEventListener("change",()=>{save("gf-st",$("st").value);draw()});$("map").addEventListener("change",()=>{save("gf-map",$("map").value);draw()});
 $("list").addEventListener("click",async e=>{const b=e.target.closest("button.copy");if(!b)return;const t=b.dataset.a;let ok=false;
@@ -233,10 +234,10 @@ if(window.claude){
   claude.use('downloads').then(d=>downloads=d);claude.use('assets').then(a=>assets=a);
   claude.use('db').then(x=>{db=x;const note=$('note');if(!db){note.textContent='Viewing only: sign in with an invited account to save.';return}
     const sub=(name,fn)=>db.collection(name).onSnapshot(q=>{fn(q.docs);refresh()},()=>note.textContent='Could not load saved '+name+'.');
-    sub('visits',ds=>visits=Trip.set(ds));db.doc('meta/scores').onSnapshot(n=>{if(n.exists){scores=n.data();refresh()}},()=>{});
+    sub('visits',ds=>visits=Trip.set(ds));db.doc('meta/scores').onSnapshot(n=>{if(n.exists){scores=n.data();window.HOURS=scores;refresh();dispatchEvent(new Event('hours'))}},()=>{});
     sub('photos',ds=>photos=ds.map(n=>({...n.data(),key:n.id})));
     sub('reviews',ds=>reviews=ds.map(n=>({...n.data(),who:String(n.data().who),note:String(n.data().note||''),key:n.id})))});
 }
-</script></main></body></html><script src="pics.js"></script><script src="food-gta.js"></script>
+</script></main></body></html><script src="pics.js"></script><script src="food-gta.js"></script><script src="food-open.js"></script>
 <!--hb-mark--><!-- Asset HB-2026-76EF167773 | Required Notice: Copyright 2026 Honeybear Jiu Jitsu | Non-commercial use only. License: every copy or adaptation, however produced, keeps this notice and asset ID. -->
 <footer data-asset="HB-2026-76EF167773" style="font:11px/1.4 sans-serif;opacity:.7;text-align:center;padding:12px">© 2026 Honeybear Jiu Jitsu · Non-commercial use only (<a style="color:inherit" href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) · ID HB-2026-76EF167773 · Use of this page is logged: ID, a random install number, site address and date. No names or trip content.</footer><script>(()=>{const mix=s=>{let h=0xa1d620a1;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h.toString(36)};const f=document.querySelector("footer[data-asset=\"HB-2026-76EF167773\"]");f.append("-"+mix(f.dataset.asset))})()</script><script data-asset="HB-2026-76EF167773" src="mark.js"></script><!--/hb-mark-->
