@@ -52,8 +52,8 @@ document.documentElement.classList.toggle('kid',user!=='END');
 window.claude={use:async n=>n==='db'?db:n==='assets'?assets:null};
 setInterval(()=>{if(!document.hidden)load().catch(()=>{})},30000);
 document.addEventListener('DOMContentLoaded',()=>{
-  const bar=document.createElement('p');bar.style.cssText='font:14px sans-serif;text-align:right;margin:8px';
-  bar.innerHTML='<a href="index.html#menu">Menu</a> &middot; <span></span> &middot; <a href="index.html#out">Sign out</a>';
+  const bar=document.createElement('p');bar.style.cssText='display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px;font:14px sans-serif;margin:8px';
+  bar.innerHTML='<span></span>'+[['menu','Menu'],['out','Sign out']].map(([h,t])=>'<a href="index.html#'+h+'" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid currentColor;border-radius:8px;color:inherit;text-decoration:none">'+t+'</a>').join('');
   bar.querySelector('span').textContent='Signed in: '+user;document.body.prepend(bar);
 });
 })();
